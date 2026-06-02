@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=x": {"model":"desert_of_the_real:block/machine_cable","x":90,"y":90},
+    "axis=y": {"model":"desert_of_the_real:block/machine_cable"},
+    "axis=z": {"model":"desert_of_the_real:block/machine_cable","x":90}
+  }
+}

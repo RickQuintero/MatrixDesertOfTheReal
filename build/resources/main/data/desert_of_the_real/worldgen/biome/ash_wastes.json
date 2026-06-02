@@ -1,0 +1,15 @@
+{
+  "has_precipitation": true, "temperature": 0.7, "downfall": 0.4,
+  "effects": {
+    "sky_color": 3423284, "fog_color": 3553568, "water_color": 986895, "water_fog_color": 329011,
+    "foliage_color": 3158064, "grass_color": 3158064, "grass_color_modifier": "none",
+    "mood_sound": {"sound":"minecraft:ambient.cave","tick_delay":6000,"block_search_extent":8,"offset":2.0}
+  },
+  "spawners": {}, "spawn_costs": {}, "carvers": {},
+  "features": [
+    ["desert_of_the_real:ocean_fill"],
+    [], [], [], [], [], [], [], [],
+    ["desert_of_the_real:surface_variety","desert_of_the_real:crater","desert_of_the_real:ruined_building","desert_of_the_real:tunnel_entrance","desert_of_the_real:cable_network","desert_of_the_real:machine_pylon"],
+    ["desert_of_the_real:tunnel_system"]
+  ]
+}

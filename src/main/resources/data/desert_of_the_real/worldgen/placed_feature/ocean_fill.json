@@ -1,0 +1,7 @@
+{
+  "feature": "desert_of_the_real:ocean_fill",
+  "placement": [
+    { "type": "minecraft:count", "count": 1 },
+    { "type": "minecraft:biome" }
+  ]
+}
