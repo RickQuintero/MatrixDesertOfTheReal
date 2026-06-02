@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end":  "desert_of_the_real:block/machine_cable_end",
+    "side": "desert_of_the_real:block/machine_cable_side"
+  }
+}

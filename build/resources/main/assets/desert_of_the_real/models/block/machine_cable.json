@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/pillar",
+  "parent": "minecraft:block/cube_column",
   "textures": {
     "end":  "desert_of_the_real:block/machine_cable_end",
     "side": "desert_of_the_real:block/machine_cable_side"
