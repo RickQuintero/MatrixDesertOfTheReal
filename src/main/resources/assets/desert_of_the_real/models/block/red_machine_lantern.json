@@ -1,1 +1,7 @@
-{"parent":"minecraft:block/cube_all","textures":{"all":"desert_of_the_real:block/red_machine_lantern"}}
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "desert_of_the_real:block/red_machine_lantern"
+  },
+  "neoforge:emissive_map": "desert_of_the_real:block/red_machine_lantern_e"
+}

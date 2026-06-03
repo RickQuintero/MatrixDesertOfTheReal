@@ -64,9 +64,9 @@ public class Registration {
                             .requiresCorrectToolForDrops()
                             .strength(1.5f, 6.0f)
                             .sound(SoundType.STONE)
-                            .lightLevel(state -> 4));
+                            .lightLevel(state -> 7));
 
-    // Red Machine Lantern — dim atmospheric red light (level 6), replaces redstone lamps
+    // Red Machine Lantern — soft red atmospheric light (level 7, same as redstone)
     public static final DeferredBlock<RedMachineLanternBlock> RED_MACHINE_LANTERN =
             BLOCKS.registerBlock("red_machine_lantern", RedMachineLanternBlock::new,
                     BlockBehaviour.Properties.of()
@@ -74,7 +74,7 @@ public class Registration {
                             .requiresCorrectToolForDrops()
                             .strength(2.0f, 6.0f)
                             .sound(SoundType.METAL)
-                            .lightLevel(state -> 6));
+                            .lightLevel(state -> 7));
 
     // ── NEW BLOCKS ─────────────────────────────────────────────────────────
 
@@ -115,7 +115,35 @@ public class Registration {
                             .requiresCorrectToolForDrops()
                             .strength(2.0f, 6.0f)
                             .sound(SoundType.METAL)
-                            .lightLevel(state -> 3));
+                            .lightLevel(state -> 7));
+
+    // Machine Circuit Boards — three pattern variants, emissive circuitry, soft light (level 7)
+    public static final DeferredBlock<MachineCCircuitBoardBlock> MACHINE_CIRCUIT_BOARD_0 =
+            BLOCKS.registerBlock("machine_circuit_board_0", MachineCCircuitBoardBlock::new,
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_BLACK)
+                            .requiresCorrectToolForDrops()
+                            .strength(1.5f, 4.0f)
+                            .sound(SoundType.METAL)
+                            .lightLevel(state -> 7));
+
+    public static final DeferredBlock<MachineCCircuitBoardBlock> MACHINE_CIRCUIT_BOARD_1 =
+            BLOCKS.registerBlock("machine_circuit_board_1", MachineCCircuitBoardBlock::new,
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_BLACK)
+                            .requiresCorrectToolForDrops()
+                            .strength(1.5f, 4.0f)
+                            .sound(SoundType.METAL)
+                            .lightLevel(state -> 7));
+
+    public static final DeferredBlock<MachineCCircuitBoardBlock> MACHINE_CIRCUIT_BOARD_2 =
+            BLOCKS.registerBlock("machine_circuit_board_2", MachineCCircuitBoardBlock::new,
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_BLACK)
+                            .requiresCorrectToolForDrops()
+                            .strength(1.5f, 4.0f)
+                            .sound(SoundType.METAL)
+                            .lightLevel(state -> 7));
 
     // ---- Items (BlockItems) ----
     public static final DeferredRegister.Items ITEMS =
@@ -147,6 +175,12 @@ public class Registration {
             ITEMS.registerSimpleBlockItem(SCORCHED_IRON_ORE);
     public static final DeferredItem<BlockItem> MACHINE_CABLE_ITEM =
             ITEMS.registerSimpleBlockItem(MACHINE_CABLE);
+    public static final DeferredItem<BlockItem> MACHINE_CIRCUIT_BOARD_0_ITEM =
+            ITEMS.registerSimpleBlockItem(MACHINE_CIRCUIT_BOARD_0);
+    public static final DeferredItem<BlockItem> MACHINE_CIRCUIT_BOARD_1_ITEM =
+            ITEMS.registerSimpleBlockItem(MACHINE_CIRCUIT_BOARD_1);
+    public static final DeferredItem<BlockItem> MACHINE_CIRCUIT_BOARD_2_ITEM =
+            ITEMS.registerSimpleBlockItem(MACHINE_CIRCUIT_BOARD_2);
 
     // ---- Features ----
     public static final DeferredRegister<Feature<?>> FEATURES =

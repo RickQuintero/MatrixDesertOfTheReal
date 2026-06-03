@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+// BlockStateProperties removed — lamp replaced with dim_light
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -41,7 +41,7 @@ public class VerticalShaftFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos       origin = ctx.origin();
         var            random = ctx.random();
 
-        int radius = 5 + random.nextInt(11);    // 5-15 → diameter 10-30
+        int radius = 8 + random.nextInt(11);    // 8-18 → diameter 16-36
         int cx     = origin.getX();
         int cz     = origin.getZ();
         int surfY  = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, cx, cz);
@@ -56,8 +56,6 @@ public class VerticalShaftFeature extends Feature<NoneFeatureConfiguration> {
         BlockState dim      = Registration.DIM_LIGHT_BLOCK.get().defaultBlockState();
         BlockState chain    = Blocks.CHAIN.defaultBlockState();
         BlockState air      = Blocks.AIR.defaultBlockState();
-        BlockState lamp     = Blocks.REDSTONE_LAMP.defaultBlockState()
-                                .setValue(BlockStateProperties.LIT, true);
 
         int startX = (cx >> 4) << 4;
         int startZ = (cz >> 4) << 4;
@@ -108,9 +106,9 @@ public class VerticalShaftFeature extends Feature<NoneFeatureConfiguration> {
                         if (dx == 0 && dz == 0 && y % 3 == 0) {
                             level.setBlock(new BlockPos(wx, y, wz), chain, 2);
                         }
-                        // Occasional lamp on inner wall
+                        // Dim light bands on inner wall
                         if (horiz2 >= sqInner * 0.85 && y % 16 == 0) {
-                            level.setBlock(new BlockPos(wx, y, wz), lamp, 2);
+                            level.setBlock(new BlockPos(wx, y, wz), dim, 2);
                         }
                     }
                 }

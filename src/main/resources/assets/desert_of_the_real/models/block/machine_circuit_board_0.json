@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "desert_of_the_real:block/machine_circuit_board_0"
+  },
+  "neoforge:emissive_map": "desert_of_the_real:block/machine_circuit_board_0_e"
+}

@@ -15,34 +15,26 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 /**
  * Machine City megastructure generator.
  *
- * Three archetypal forms from the reference art:
+ * Three archetypal primary forms + overlapping satellite structures.
+ * Machine circuit board panels cover key surfaces (walls, ring faces, tier tops).
  *
- *  A) DOME PROCESSOR  (40%) — Wide circular base platform + central hemisphere
- *     dome + elevated orbital ring encircling the dome. Dense dim_light arrays
- *     on dome and ring surfaces. Machine cable columns at cardinal positions.
+ * Primary forms:
+ *  A) DOME PROCESSOR  (40%) — platform + hemisphere dome + orbital ring.
+ *     Circuit boards tile the dome shell and ring outer face.
+ *     Satellite: a smaller secondary ring structure at +20 offset.
  *
- *  B) STEPPED PYRAMID  (35%) — Five concentric disc tiers of decreasing radius.
- *     Each tier 12 blocks tall. Outer face of every tier is wall-to-wall
- *     dim_light every 3 Y. Metal top-cap per tier. Total height ~60 blocks,
- *     very wide base (45-60 block radius). Looks like a machine ziggurat.
+ *  B) STEPPED PYRAMID  (35%) — 5 concentric disc tiers.
+ *     Circuit boards on outer face of each tier (alternating variants per tier).
+ *     Satellite: a cylinder spire rising from tier-2 position.
  *
- *  C) MULTI-RING TOWER  (25%) — Tall narrow shaft (radius 12) rising 150-220
- *     blocks. Four orbital rings at 25 %, 45 %, 65 %, 82 % of shaft height.
- *     Each ring: outer radius = shaft + 40. Dense dim_light on outer rim of
- *     every ring. Machine cable columns link consecutive rings at cardinal
- *     compass positions.
- *
- * All forms:
- *   - No redstone lamps, no random cylinders.
- *   - Only dim_light, ruined_metal, ruined_concrete, machine_cable.
- *   - Structures are large enough to dominate the skyline (45-60 block base radius).
- *   - SPACING = 8 chunks → cities feel dense and overlapping.
- *   - 35 % activation → frequent enough to make the biome feel urban.
+ *  C) MULTI-RING TOWER  (25%) — tall shaft + 4 orbital rings + cable columns.
+ *     Circuit boards on shaft exterior and ring surfaces.
+ *     Satellite: a secondary smaller multi-ring tower offset by 15 blocks.
  */
 public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
 
-    private static final int SPACING = 8;   // one structure per 8-chunk district = 128 blocks
-    private static final int MAX_INF = 9;   // covers max structure radius (60) + SPACING/2
+    private static final int SPACING = 8;
+    private static final int MAX_INF = 9;
 
     public MachineCityFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -60,40 +52,72 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
             if (Math.floorMod(gx, SPACING) != 0) continue;
             for (int gz = chunkZ - MAX_INF; gz <= chunkZ + MAX_INF; gz++) {
                 if (Math.floorMod(gz, SPACING) != 0) continue;
-                if (hash01(seed, gx, gz, 1) > 0.35) continue;   // 35 % density
+                if (hash01(seed, gx, gz, 1) > 0.35) continue;
 
                 int wxc   = gx * 16 + 8;
                 int wzc   = gz * 16 + 8;
                 int sx    = clamp(wxc, chunkX << 4, (chunkX << 4) + 15);
                 int sz    = clamp(wzc, chunkZ << 4, (chunkZ << 4) + 15);
                 int surfY = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, sx, sz);
-                int baseR = 45 + (int)(hash01(seed, gx, gz, 3) * 15);   // 45-60
+                int baseR = 45 + (int)(hash01(seed, gx, gz, 3) * 15);
 
                 double typeVal = hash01(seed, gx, gz, 2);
-                if      (typeVal < 0.40) buildDomeProcessor(level, chunkX, chunkZ, wxc, wzc, surfY, baseR);
-                else if (typeVal < 0.75) buildSteppedPyramid(level, chunkX, chunkZ, wxc, wzc, surfY, baseR);
+                if      (typeVal < 0.40) buildDomeProcessor(level, chunkX, chunkZ, wxc, wzc, surfY, baseR, seed, gx, gz);
+                else if (typeVal < 0.75) buildSteppedPyramid(level, chunkX, chunkZ, wxc, wzc, surfY, baseR, seed, gx, gz);
                 else                     buildMultiRingTower(level, chunkX, chunkZ, wxc, wzc, surfY, baseR, seed, gx, gz);
             }
         }
         return true;
     }
 
+    // ── shared helpers ────────────────────────────────────────────────────────
+
+    /** Pick circuit board variant (0-2) deterministically from world position. */
+    private static BlockState circuit(WorldGenLevel level, int wx, int wy, int wz) {
+        long h = ((long) wx * 6364136223846793005L)
+               ^ ((long) wy * 1442695040888963407L)
+               ^ ((long) wz * 2246822519L);
+        h ^= h >>> 30; h *= 0xbf58476d1ce4e5b9L; h ^= h >>> 31;
+        int v = (int)(Math.abs(h) % 3);
+        return switch (v) {
+            case 0  -> Registration.MACHINE_CIRCUIT_BOARD_0.get().defaultBlockState();
+            case 1  -> Registration.MACHINE_CIRCUIT_BOARD_1.get().defaultBlockState();
+            default -> Registration.MACHINE_CIRCUIT_BOARD_2.get().defaultBlockState();
+        };
+    }
+
     // =========================================================================
-    // TYPE A: DOME PROCESSOR
-    // Wide base platform + hemispherical dome + single orbital ring
+    // TYPE A: DOME PROCESSOR + secondary ring satellite
     // =========================================================================
     private void buildDomeProcessor(WorldGenLevel level, int chunkX, int chunkZ,
+            int wxc, int wzc, int surfY, int baseR, long seed, int gx, int gz) {
+
+        doDome(level, chunkX, chunkZ, wxc, wzc, surfY, baseR);
+
+        // Satellite: smaller secondary ring offset in a hash-determined direction
+        int satDist = 22;
+        double satAngle = hash01(seed, gx, gz, 7) * 2 * Math.PI;
+        int satWX = wxc + (int)(Math.cos(satAngle) * satDist);
+        int satWZ = wzc + (int)(Math.sin(satAngle) * satDist);
+        int satR  = baseR / 2;
+        int satSX = clamp(satWX, chunkX << 4, (chunkX << 4) + 15);
+        int satSZ = clamp(satWZ, chunkZ << 4, (chunkZ << 4) + 15);
+        int satSurf = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, satSX, satSZ);
+        doDome(level, chunkX, chunkZ, satWX, satWZ, satSurf, satR);
+    }
+
+    private void doDome(WorldGenLevel level, int chunkX, int chunkZ,
             int wxc, int wzc, int surfY, int baseR) {
 
         int startX = chunkX << 4, startZ = chunkZ << 4;
         int maxBld = level.getMaxBuildHeight() - 2;
         int minBld = level.getMinBuildHeight() + 1;
 
-        int domeR  = baseR / 2;           // dome hemisphere radius (~22-30)
-        int ringH  = 10;                  // ring thickness (blocks tall)
-        int ringCY = surfY + domeR;       // ring centre-Y = dome equator height
-        int ringIR = domeR + 3;           // ring inner radius (just outside dome)
-        int ringOR = domeR + 42;          // ring outer radius
+        int domeR  = baseR / 2;
+        int ringH  = 10;
+        int ringCY = surfY + domeR;
+        int ringIR = domeR + 3;
+        int ringOR = domeR + 42;
 
         double sqBase  = (double) baseR * baseR;
         double sqDome  = (double) domeR * domeR;
@@ -115,54 +139,50 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
                 double h2 = dxdx + dz * dz;
 
                 if (h2 > sqRingO) continue;
-
                 double dist = Math.sqrt(h2);
 
-                // ── Base circular platform (5 blocks tall) ──
+                // ── Base circular platform ──
                 if (h2 <= sqBase) {
                     boolean isRim = (dist >= baseR * 0.90);
                     for (int y = Math.max(surfY - 3, minBld); y <= surfY + 5; y++) {
                         int relY = y - surfY;
                         if (relY < 0) {
                             level.setBlock(new BlockPos(wx, y, wz), concrete, 2);
+                        } else if (relY == 5) {
+                            // Top surface: circuit board grid every 4 blocks
+                            boolean isCircuit = ((int) Math.round(dist)) % 4 == 0;
+                            level.setBlock(new BlockPos(wx, y, wz),
+                                    isCircuit ? circuit(level, wx, y, wz) : (isRim ? metal : concrete), 2);
                         } else {
-                            // Platform surface: dim_light grid every 5 blocks on top
-                            if (relY == 5 && ((int) dist) % 5 == 0) {
-                                level.setBlock(new BlockPos(wx, y, wz), dim, 2);
-                            } else if (isRim) {
-                                level.setBlock(new BlockPos(wx, y, wz), (relY == 5) ? metal : concrete, 2);
-                            } else {
-                                level.setBlock(new BlockPos(wx, y, wz), concrete, 2);
-                            }
+                            level.setBlock(new BlockPos(wx, y, wz),
+                                    isRim ? concrete : concrete, 2);
                         }
                     }
                 }
 
-                // ── Central hemisphere dome ──
+                // ── Hemisphere dome ──
                 if (h2 <= sqDome) {
                     int domeTopY = surfY + domeR;
                     for (int y = surfY + 5; y <= Math.min(domeTopY, maxBld); y++) {
-                        double relY  = y - surfY;
+                        double relY   = y - surfY;
                         double crossR = Math.sqrt(Math.max(0, sqDome - relY * relY));
-                        boolean isShell = (dist >= crossR - 3);
+                        if (dist > crossR) { level.setBlock(new BlockPos(wx, y, wz), air, 2); continue; }
 
-                        if (dist > crossR) {
-                            level.setBlock(new BlockPos(wx, y, wz), air, 2);
-                            continue;
-                        }
+                        boolean isShell = (dist >= crossR - 3);
                         BlockState mat;
                         if (isShell) {
-                            // Dome shell: dense dim_lights every 4 Y on outer face
-                            mat = ((int) relY % 4 == 0) ? dim : concrete;
+                            // Circuit board panels every 4 Y on dome shell
+                            boolean isCircuitRow = ((int) relY % 4 == 0) && dist >= crossR - 1.5;
+                            mat = isCircuitRow ? circuit(level, wx, y, wz)
+                                : ((int) relY % 4 == 1) ? dim : concrete;
                         } else {
-                            // Dome interior hollow — occasional dim_light pillars
                             mat = (dist < 3 && (int) relY % 8 == 0) ? dim : air;
                         }
                         level.setBlock(new BlockPos(wx, y, wz), mat, 2);
                     }
                 }
 
-                // ── Orbital ring (torus cross-section) ──
+                // ── Orbital ring ──
                 if (h2 >= sqRingI && h2 <= sqRingO) {
                     int ringBot = ringCY - ringH / 2;
                     int ringTop = Math.min(ringCY + ringH / 2, maxBld);
@@ -171,23 +191,18 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
                     for (int y = Math.max(ringBot, minBld); y <= ringTop; y++) {
                         int pos = y - ringBot;
                         BlockState mat;
-                        if (pos == 0 || pos == ringH) {
-                            mat = metal;                        // cap plates
-                        } else if (isOuterRim) {
-                            mat = (pos % 2 == 0) ? dim : concrete;  // dense dim rim
-                        } else {
-                            mat = (pos == ringH / 2) ? dim : concrete;
-                        }
+                        if (pos == 0 || pos == ringH)     mat = metal;
+                        else if (isOuterRim)               mat = (pos % 2 == 0) ? circuit(level, wx, y, wz) : dim;
+                        else                               mat = (pos == ringH / 2) ? dim : concrete;
                         level.setBlock(new BlockPos(wx, y, wz), mat, 2);
                     }
                 }
 
-                // ── Machine cable columns at N/S/E/W connecting ring to dome ──
+                // ── Cardinal cable columns from platform to ring ──
                 double colR = (ringIR + ringOR) / 2.0;
-                boolean isEWCol = Math.abs(dz) < 2.0 && Math.abs(Math.abs(dx) - colR) < 2.5;
-                boolean isNSCol = Math.abs(dx) < 2.0 && Math.abs(Math.abs(dz) - colR) < 2.5;
-                if ((isEWCol || isNSCol) && h2 >= sqRingI && h2 <= sqRingO) {
-                    // Vertical cable from platform top to ring bottom
+                boolean isEW = Math.abs(dz) < 2.0 && Math.abs(Math.abs(dx) - colR) < 2.5;
+                boolean isNS = Math.abs(dx) < 2.0 && Math.abs(Math.abs(dz) - colR) < 2.5;
+                if ((isEW || isNS) && h2 >= sqRingI && h2 <= sqRingO) {
                     int colTop = ringCY - ringH / 2 - 1;
                     for (int y = surfY + 6; y <= Math.min(colTop, maxBld); y++) {
                         level.setBlock(new BlockPos(wx, y, wz), cable, 2);
@@ -198,11 +213,10 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     // =========================================================================
-    // TYPE B: STEPPED MACHINE PYRAMID
-    // Five concentric disc tiers, outer face wall-to-wall dim_light
+    // TYPE B: STEPPED MACHINE PYRAMID + cylinder spire satellite
     // =========================================================================
     private void buildSteppedPyramid(WorldGenLevel level, int chunkX, int chunkZ,
-            int wxc, int wzc, int surfY, int baseR) {
+            int wxc, int wzc, int surfY, int baseR, long seed, int gx, int gz) {
 
         int startX = chunkX << 4, startZ = chunkZ << 4;
         int maxBld = level.getMaxBuildHeight() - 2;
@@ -226,11 +240,9 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
 
                 double dist = Math.sqrt(h2);
 
-                // Find the highest tier this column is inside
                 int topTier = -1;
                 for (int t = 0; t < NUM_TIERS; t++) {
-                    double tierR = baseR * Math.pow(0.76, t);
-                    if (dist <= tierR) topTier = t;
+                    if (dist <= baseR * Math.pow(0.76, t)) topTier = t;
                 }
                 if (topTier < 0) continue;
 
@@ -246,40 +258,108 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
 
                     BlockState mat;
                     if (isOuter) {
-                        // Outer face: dense dim_light every 3 Y, metal top cap
-                        mat = isTop ? metal : (posInTier % 3 == 0 ? dim : concrete);
+                        // Circuit board variant matches tier index for visual distinction
+                        boolean useCircuit = (posInTier % 3 == 0);
+                        if (useCircuit && !isTop) {
+                            mat = circuit(level, wx, y, wz);
+                        } else {
+                            mat = isTop ? metal : (posInTier % 3 == 1 ? dim : concrete);
+                        }
+                    } else if (isTop) {
+                        // Top surface of tier: scattered circuit boards
+                        boolean topCircuit = ((int) Math.round(dist)) % 3 == 0;
+                        mat = topCircuit ? circuit(level, wx, y, wz) : metal;
                     } else {
-                        mat = isTop ? metal : concrete;
+                        mat = concrete;
                     }
                     level.setBlock(new BlockPos(wx, y, wz), mat, 2);
+                }
+            }
+        }
+
+        // Satellite: cylinder spire rising from tier-2 position, offset to the side
+        double satAngle = hash01(seed, gx, gz, 9) * 2 * Math.PI;
+        double satDist  = baseR * Math.pow(0.76, 2) * 0.7;
+        int satWX = wxc + (int)(Math.cos(satAngle) * satDist);
+        int satWZ = wzc + (int)(Math.sin(satAngle) * satDist);
+        int spireR  = 6;
+        int spireH  = 3 * TIER_H;  // rises above the pyramid
+        int spireSX = clamp(satWX, chunkX << 4, (chunkX << 4) + 15);
+        int spireSZ = clamp(satWZ, chunkZ << 4, (chunkZ << 4) + 15);
+        int spireSurf = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, spireSX, spireSZ);
+        buildSpire(level, chunkX, chunkZ, satWX, satWZ, spireSurf + 2 * TIER_H, spireR, spireH);
+    }
+
+    private void buildSpire(WorldGenLevel level, int chunkX, int chunkZ,
+            int wxc, int wzc, int baseY, int radius, int height) {
+        int startX = chunkX << 4, startZ = chunkZ << 4;
+        int maxBld = level.getMaxBuildHeight() - 2, minBld = level.getMinBuildHeight() + 1;
+        double sqO = (double) radius * radius;
+        double sqI = (double)(radius - 2) * (radius - 2);
+        BlockState concrete = Registration.RUINED_CONCRETE_BLOCK.get().defaultBlockState();
+        BlockState dim      = Registration.DIM_LIGHT_BLOCK.get().defaultBlockState();
+
+        for (int lx = 0; lx < 16; lx++) {
+            int wx = startX + lx;
+            double dx = wx - wxc;
+            for (int lz = 0; lz < 16; lz++) {
+                int wz = startZ + lz;
+                double h2 = dx * dx + (double)(wz - wzc) * (wz - wzc);
+                if (h2 > sqO) continue;
+                boolean isWall = h2 > sqI;
+                for (int y = Math.max(baseY, minBld); y <= Math.min(baseY + height, maxBld); y++) {
+                    int relY = y - baseY;
+                    if (isWall) {
+                        level.setBlock(new BlockPos(wx, y, wz),
+                                (relY % 8 == 0 && h2 >= sqO * 0.88) ? dim : concrete, 2);
+                    } else {
+                        level.setBlock(new BlockPos(wx, y, wz),
+                                Blocks.AIR.defaultBlockState(), 2);
+                    }
                 }
             }
         }
     }
 
     // =========================================================================
-    // TYPE C: MULTI-RING TOWER
-    // Tall narrow shaft + four orbital rings + machine_cable inter-ring columns
+    // TYPE C: MULTI-RING TOWER + smaller secondary tower satellite
     // =========================================================================
     private void buildMultiRingTower(WorldGenLevel level, int chunkX, int chunkZ,
             int wxc, int wzc, int surfY, int baseR, long seed, int gx, int gz) {
+
+        doMultiRing(level, chunkX, chunkZ, wxc, wzc, surfY, baseR, seed, gx, gz, false);
+
+        // Secondary smaller tower offset ~20 blocks — creates overlapping silhouette
+        double satAngle = hash01(seed, gx, gz, 11) * 2 * Math.PI;
+        int satWX = wxc + (int)(Math.cos(satAngle) * 20);
+        int satWZ = wzc + (int)(Math.sin(satAngle) * 20);
+        int satSX = clamp(satWX, chunkX << 4, (chunkX << 4) + 15);
+        int satSZ = clamp(satWZ, chunkZ << 4, (chunkZ << 4) + 15);
+        int satSurf = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, satSX, satSZ);
+        doMultiRing(level, chunkX, chunkZ, satWX, satWZ, satSurf, baseR / 2, seed, gx + 1, gz + 1, true);
+    }
+
+    private void doMultiRing(WorldGenLevel level, int chunkX, int chunkZ,
+            int wxc, int wzc, int surfY, int baseR, long seed, int gx, int gz, boolean isSat) {
 
         int startX = chunkX << 4, startZ = chunkZ << 4;
         int maxBld = level.getMaxBuildHeight() - 2;
         int minBld = level.getMinBuildHeight() + 1;
 
-        int coreR  = 12;
-        int height = 150 + (int)(hash01(seed, gx, gz, 5) * 70);  // 150-220
+        int coreR  = isSat ? 8 : 12;
+        int height = isSat ? 80 + (int)(hash01(seed, gx, gz, 5) * 40)
+                           : 150 + (int)(hash01(seed, gx, gz, 5) * 70);
         int topY   = Math.min(surfY + height, maxBld);
 
         int ringIR = coreR + 4;
-        int ringOR = coreR + 40;        // ~52 max, within baseR when baseR≥52
-        int ringH  = 10;
+        int ringOR = coreR + (isSat ? 25 : 40);
+        int ringH  = isSat ? 6 : 10;
+        int numRings = isSat ? 3 : 4;
 
-        // Four rings at 25 %, 45 %, 65 %, 82 % of shaft height
-        double[] ringFracs = {0.25, 0.45, 0.65, 0.82};
-        int[]    ringCYs   = new int[4];
-        for (int i = 0; i < 4; i++) ringCYs[i] = surfY + (int)(height * ringFracs[i]);
+        double[] ringFracs = isSat ? new double[]{0.30, 0.55, 0.80}
+                                   : new double[]{0.25, 0.45, 0.65, 0.82};
+        int[] ringCYs = new int[numRings];
+        for (int i = 0; i < numRings; i++) ringCYs[i] = surfY + (int)(height * ringFracs[i]);
 
         double sqCoreO = (double) coreR * coreR;
         double sqCoreI = (double)(coreR - 3) * (coreR - 3);
@@ -301,7 +381,6 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
                 double h2 = dxdx + dz * dz;
 
                 if (h2 > sqRingO) continue;
-
                 double dist = Math.sqrt(h2);
 
                 // ── Shaft ──
@@ -310,19 +389,17 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
                     for (int y = Math.max(surfY - 3, minBld); y <= topY; y++) {
                         int relY = y - surfY;
                         if (isWall) {
-                            if (relY % 8 == 0 && h2 >= sqCoreO * 0.88) {
-                                level.setBlock(new BlockPos(wx, y, wz), dim, 2);
-                            } else if (relY % 8 == 4) {
-                                level.setBlock(new BlockPos(wx, y, wz), metal, 2);
-                            } else {
-                                level.setBlock(new BlockPos(wx, y, wz), concrete, 2);
-                            }
+                            // Circuit board bands on shaft exterior
+                            boolean extFace = h2 >= sqCoreO * 0.88;
+                            boolean circuitRow = extFace && (relY % 6 == 0);
+                            if (circuitRow)         level.setBlock(new BlockPos(wx, y, wz), circuit(level, wx, y, wz), 2);
+                            else if (relY % 8 == 4) level.setBlock(new BlockPos(wx, y, wz), metal, 2);
+                            else if (relY % 8 == 0 && extFace) level.setBlock(new BlockPos(wx, y, wz), dim, 2);
+                            else                    level.setBlock(new BlockPos(wx, y, wz), concrete, 2);
                         } else {
-                            // Hollow interior
                             level.setBlock(new BlockPos(wx, y, wz), air, 2);
                         }
                     }
-                    // Foundation
                     for (int y = surfY - 3; y < surfY; y++) {
                         if (y >= minBld) level.setBlock(new BlockPos(wx, y, wz), concrete, 2);
                     }
@@ -332,32 +409,28 @@ public class MachineCityFeature extends Feature<NoneFeatureConfiguration> {
                 if (h2 >= sqRingI && h2 <= sqRingO) {
                     boolean isOuterRim = (dist >= ringOR * 0.88);
 
-                    for (int ri = 0; ri < 4; ri++) {
+                    for (int ri = 0; ri < numRings; ri++) {
                         int rBot = ringCYs[ri] - ringH / 2;
                         int rTop = Math.min(ringCYs[ri] + ringH / 2, maxBld);
                         for (int y = Math.max(rBot, minBld); y <= rTop; y++) {
                             int pos = y - rBot;
                             BlockState mat;
-                            if (pos == 0 || pos == ringH) {
-                                mat = metal;
-                            } else if (isOuterRim) {
-                                mat = (pos % 2 == 0) ? dim : concrete;  // dense outer glow
-                            } else {
-                                mat = (pos == ringH / 2) ? dim : concrete;
-                            }
+                            if (pos == 0 || pos == ringH)   mat = metal;
+                            else if (isOuterRim)             mat = (pos % 2 == 0) ? circuit(level, wx, y, wz) : dim;
+                            else                             mat = (pos == ringH / 2) ? dim : concrete;
                             level.setBlock(new BlockPos(wx, y, wz), mat, 2);
                         }
                     }
 
-                    // ── Vertical cable columns between consecutive rings ──
+                    // ── Vertical cable columns between rings ──
                     double colR = ringIR + (ringOR - ringIR) * 0.6;
                     boolean isEWCol = Math.abs(dz) < 2.0 && Math.abs(Math.abs(dx) - colR) < 2.5;
                     boolean isNSCol = Math.abs(dx) < 2.0 && Math.abs(Math.abs(dz) - colR) < 2.5;
                     if (isEWCol || isNSCol) {
-                        for (int ri = 0; ri < 3; ri++) {
-                            int cBot = ringCYs[ri] + ringH / 2 + 1;
-                            int cTop = Math.min(ringCYs[ri + 1] - ringH / 2 - 1, maxBld);
-                            for (int y = Math.max(cBot, minBld); y <= cTop; y++) {
+                        for (int ri = 0; ri < numRings - 1; ri++) {
+                            int cBot = ringCYs[ri]     + ringH / 2 + 1;
+                            int cTop = ringCYs[ri + 1] - ringH / 2 - 1;
+                            for (int y = Math.max(cBot, minBld); y <= Math.min(cTop, maxBld); y++) {
                                 level.setBlock(new BlockPos(wx, y, wz), cable, 2);
                             }
                         }

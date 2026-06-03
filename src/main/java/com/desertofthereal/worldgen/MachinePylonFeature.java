@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+// BlockStateProperties removed — no longer needed after lamp replacement
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -76,9 +76,8 @@ public class MachinePylonFeature extends Feature<NoneFeatureConfiguration> {
         BlockState concrete = Registration.RUINED_CONCRETE_BLOCK.get().defaultBlockState();
         BlockState metal    = Registration.RUINED_METAL_BLOCK.get().defaultBlockState();
         BlockState dim      = Registration.DIM_LIGHT_BLOCK.get().defaultBlockState();
+        BlockState lantern  = Registration.RED_MACHINE_LANTERN.get().defaultBlockState();
         BlockState chain    = Blocks.CHAIN.defaultBlockState();
-        BlockState lamp     = Blocks.REDSTONE_LAMP.defaultBlockState()
-                                .setValue(BlockStateProperties.LIT, true);
 
         int topY = Math.min(surfY + height, maxBuild);
 
@@ -145,9 +144,9 @@ public class MachinePylonFeature extends Feature<NoneFeatureConfiguration> {
                         level.setBlock(new BlockPos(wx, y, wz), metal, 2);
                     }
 
-                    // Apex lamp
+                    // Apex: red machine lantern + dim light cap
                     if (dx == 0 && dz == 0) {
-                        level.setBlock(new BlockPos(wx, topY + 1, wz), lamp, 2);
+                        level.setBlock(new BlockPos(wx, topY + 1, wz), lantern, 2);
                         level.setBlock(new BlockPos(wx, topY + 2, wz), dim, 2);
                     }
                 }

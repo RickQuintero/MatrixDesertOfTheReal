@@ -11,5 +11,8 @@
   "block.desert_of_the_real.raw_electromagnetic_ore": "Raw Electromagnetic Ore",
   "block.desert_of_the_real.conductive_crystal_ore": "Conductive Crystal Ore",
   "block.desert_of_the_real.scorched_iron_ore": "Scorched Iron Ore",
-  "block.desert_of_the_real.machine_cable": "Machine Cable"
+  "block.desert_of_the_real.machine_cable": "Machine Cable",
+  "block.desert_of_the_real.machine_circuit_board_0": "Machine Circuit Board",
+  "block.desert_of_the_real.machine_circuit_board_1": "Machine Circuit Board (Type B)",
+  "block.desert_of_the_real.machine_circuit_board_2": "Machine Circuit Board (Type C)"
 }
