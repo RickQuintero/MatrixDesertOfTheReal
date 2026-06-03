@@ -37,7 +37,9 @@ public class TunnelSystemFeature extends Feature<NoneFeatureConfiguration> {
     private static final int MICRO_SP  = 4;   private static final int MICRO_R  = 12;
     private static final int MAIN_SP   = 8;   private static final int MAIN_R   = 18;
     private static final int ARTERY_SP = 16;  private static final int ARTERY_R = 30;
-    private static final int TUNNEL_Y  = 0;
+    private static final int TUNNEL_Y  =    0;  // upper arterial network
+    private static final int DEEP_Y    = -110;  // mid-deep network
+    private static final int DEEPER_Y  = -220;  // deepest network (min_y=-320 gives full room)
     private static final int MAX_INF   = (ARTERY_R / 16) + 4;
 
     public TunnelSystemFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -52,10 +54,22 @@ public class TunnelSystemFeature extends Feature<NoneFeatureConfiguration> {
         int chunkX = origin.getX() >> 4;
         int chunkZ = origin.getZ() >> 4;
 
-        // Carve cylinders first, then junctions LAST (junctions must override floor blocks)
-        processScale(level, seed, chunkX, chunkZ, MICRO_SP,  MICRO_R,  false);
-        processScale(level, seed, chunkX, chunkZ, MAIN_SP,   MAIN_R,   true);
-        processScale(level, seed, chunkX, chunkZ, ARTERY_SP, ARTERY_R, true);
+        // ── Tier 1: upper arterial network at Y = 0 ──
+        processScale(level, seed,           chunkX, chunkZ, MICRO_SP,  MICRO_R,  false, TUNNEL_Y);
+        processScale(level, seed,           chunkX, chunkZ, MAIN_SP,   MAIN_R,   true,  TUNNEL_Y);
+        processScale(level, seed,           chunkX, chunkZ, ARTERY_SP, ARTERY_R, true,  TUNNEL_Y);
+
+        // ── Tier 2: mid-deep network at Y = -110 ──
+        processScale(level, seed + 111111L, chunkX, chunkZ, MICRO_SP,  MICRO_R,  false, DEEP_Y);
+        processScale(level, seed + 111111L, chunkX, chunkZ, MAIN_SP,   MAIN_R,   true,  DEEP_Y);
+        processScale(level, seed + 111111L, chunkX, chunkZ, ARTERY_SP, ARTERY_R, true,  DEEP_Y);
+
+        // ── Tier 3: deepest network at Y = -220 (new space from min_y=-320) ──
+        processScale(level, seed + 222222L, chunkX, chunkZ, MAIN_SP,   MAIN_R,   true,  DEEPER_Y);
+        processScale(level, seed + 222222L, chunkX, chunkZ, ARTERY_SP, ARTERY_R, true,  DEEPER_Y);
+
+        // Junctions carved LAST — ARTERY×ARTERY crossings get 15-radius access shafts
+        // that span from minY (-320) to surface, connecting all three tunnel tiers.
         carveJunctions(level, chunkX, chunkZ);
 
         return true;
@@ -66,16 +80,16 @@ public class TunnelSystemFeature extends Feature<NoneFeatureConfiguration> {
     // -----------------------------------------------------------------------
 
     private void processScale(WorldGenLevel level, long seed,
-            int chunkX, int chunkZ, int spacing, int radius, boolean decorate) {
+            int chunkX, int chunkZ, int spacing, int radius, boolean decorate, int tunnelY) {
         int inf = (radius / 16) + 2;
 
         for (int routeZ = chunkZ - inf; routeZ <= chunkZ + inf; routeZ++) {
             if (Math.floorMod(routeZ, spacing) != 0) continue;
-            carveEW(level, seed, chunkX, chunkZ, routeZ * 16 + 8, TUNNEL_Y, radius, decorate);
+            carveEW(level, seed, chunkX, chunkZ, routeZ * 16 + 8, tunnelY, radius, decorate);
         }
         for (int routeX = chunkX - inf; routeX <= chunkX + inf; routeX++) {
             if (Math.floorMod(routeX, spacing) != 0) continue;
-            carveNS(level, seed, chunkX, chunkZ, routeX * 16 + 8, TUNNEL_Y, radius, decorate);
+            carveNS(level, seed, chunkX, chunkZ, routeX * 16 + 8, tunnelY, radius, decorate);
         }
     }
 
@@ -272,12 +286,26 @@ public class TunnelSystemFeature extends Feature<NoneFeatureConfiguration> {
 
                 // Sphere radius = 35 % larger than the biggest tunnel
                 int jRadius = (int)(bigR * 1.35) + 3;
-                carveSphere(level, chunkX, chunkZ, jx, TUNNEL_Y, jz, jRadius);
 
-                // ARTERY×ARTERY: wide vertical access shaft to surface (radius 15)
+                // ── STEP 1: Build the access shaft FIRST so its concrete walls exist ──
+                // The spheres (step 2) carve AFTER the shaft, so they always win and
+                // the shaft concrete never overwrites the junction chamber air.
                 if (r1 == ARTERY_R && r2 == ARTERY_R) {
                     carveAccessShaft(level, chunkX, chunkZ, jx, jz, 15);
                 }
+
+                // ── STEP 2: Carve junction spheres at all three tier depths ──
+                // These run AFTER the shaft and override shaft walls with clean air.
+                carveSphere(level, chunkX, chunkZ, jx, TUNNEL_Y,  jz, jRadius);
+                carveSphere(level, chunkX, chunkZ, jx, DEEP_Y,    jz, jRadius);
+                carveSphere(level, chunkX, chunkZ, jx, DEEPER_Y,  jz, jRadius);
+
+                // Intermediate connecting spheres — smooth the shaft between tier chambers
+                int midY1 = (TUNNEL_Y + DEEP_Y)   / 2;
+                int midY2 = (DEEP_Y   + DEEPER_Y) / 2;
+                int connectR = jRadius / 2 + 4;
+                carveSphere(level, chunkX, chunkZ, jx, midY1, jz, connectR);
+                carveSphere(level, chunkX, chunkZ, jx, midY2, jz, connectR);
             }
         }
     }
@@ -365,11 +393,8 @@ public class TunnelSystemFeature extends Feature<NoneFeatureConfiguration> {
                         else if (isOuterFace && relY % 10 == 5)    level.setBlock(new BlockPos(wx, y, wz), circuit0, 2);
                         else                                        level.setBlock(new BlockPos(wx, y, wz), concrete, 2);
                     } else {
+                        // Core is fully open — no cable column
                         level.setBlock(new BlockPos(wx, y, wz), air, 2);
-                        // Machine cable column at center
-                        if (Math.abs(dx) < 2 && Math.abs(dz) < 2 && y % 4 == 0) {
-                            level.setBlock(new BlockPos(wx, y, wz), cableY, 2);
-                        }
                     }
                 }
 
@@ -377,6 +402,18 @@ public class TunnelSystemFeature extends Feature<NoneFeatureConfiguration> {
                 if (isOuterFace) {
                     for (int y = TUNNEL_Y; y <= Math.min(surfY, maxY); y += 10) {
                         level.setBlock(new BlockPos(wx, y, wz), (y % 20 == 0) ? lantern : dim, 2);
+                    }
+                }
+
+                // ── Junction sphere at TUNNEL_Y (carved last) ──
+                // Radius = shaftR + 8 = 23, wider than the shaft so it clears the
+                // shaft walls at the connection, creating a smooth open chamber.
+                int jSR = shaftR + 8;
+                double sqJSR = (double) jSR * jSR;
+                for (int y = Math.max(TUNNEL_Y - jSR, minY); y <= Math.min(TUNNEL_Y + jSR, maxY); y++) {
+                    double dy = y - TUNNEL_Y;
+                    if (h2 + dy * dy <= sqJSR) {
+                        level.setBlock(new BlockPos(wx, y, wz), air, 2);
                     }
                 }
             }

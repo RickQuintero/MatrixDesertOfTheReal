@@ -2,5 +2,5 @@ Manifest-Version: 1.0
 Specification-Title: desert_of_the_real
 Specification-Version: 1
 Implementation-Title: desert_of_the_real
-Implementation-Version: 1.0.0
+Implementation-Version: 0.5.0
 

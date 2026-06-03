@@ -30,7 +30,8 @@ public class TunnelNetworkFeature extends Feature<NoneFeatureConfiguration> {
     private static final int SPACING = 6;
     private static final int MIN_R   = 15;
     private static final int MAX_R   = 30;
-    private static final int[] LEVELS = {-25, 5, 30};
+    // Six horizontal tiers spread across the full min_y=-320 underground space
+    private static final int[] LEVELS = {-260, -180, -100, -25, 5, 30};
     private static final int MAX_INF  = (MAX_R / 16) + 3;
 
     public TunnelNetworkFeature(Codec<NoneFeatureConfiguration> codec) {

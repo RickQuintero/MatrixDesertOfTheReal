@@ -5,7 +5,7 @@
     "foliage_color": 3344392, "grass_color": 3344392, "grass_color_modifier": "none",
     "mood_sound": {"sound":"minecraft:ambient.cave","tick_delay":6000,"block_search_extent":8,"offset":2.0}
   },
-  "spawners": {}, "spawn_costs": {}, "carvers": {},
+  "spawners": {}, "spawn_costs": {}, "carvers": {"air": ["desert_of_the_real:matrix_cave"]},
   "features": [
     ["desert_of_the_real:ocean_fill"],
     [], [], [], [], [], [], [], [],

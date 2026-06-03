@@ -2,7 +2,7 @@
   "type": "desert_of_the_real:the_real",
   "generator": {
     "type": "minecraft:noise",
-    "settings": "minecraft:overworld",
+    "settings": "desert_of_the_real:the_real",
     "biome_source": {
       "type": "desert_of_the_real:voronoi",
       "biomes": [
