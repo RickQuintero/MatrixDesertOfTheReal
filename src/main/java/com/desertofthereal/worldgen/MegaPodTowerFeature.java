@@ -26,13 +26,13 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  */
 public class MegaPodTowerFeature extends Feature<NoneFeatureConfiguration> {
 
-    private static final int DISTRICT_SP  = 18;
+    private static final int DISTRICT_SP  = 25;
     private static final int TOWERS_MAX   = 8;
-    private static final int MIN_RADIUS   = 55;
-    private static final int MAX_RADIUS   = 100;
-    private static final int MIN_HEIGHT   = 280;
-    private static final int MAX_HEIGHT   = 700;
-    private static final int MAX_INF      = 26;  // covers DISTRICT_SP(18) offset + MAX_RADIUS(100)/16
+    private static final int MIN_RADIUS   = 110;
+    private static final int MAX_RADIUS   = 200;
+    private static final int MIN_HEIGHT   = 560;
+    private static final int MAX_HEIGHT   = 1200;
+    private static final int MAX_INF      = 42;  // DISTRICT_SP(25) + MAX_RADIUS(200)/16 + buffer
     private static final int RING_SPACING  = 2;   // spike ring every 2 Y → very dense coverage
     private static final int GLOW_BAND_SP  = 10;  // full outer-face lantern band every 10 Y
 

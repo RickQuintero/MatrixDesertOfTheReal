@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -164,7 +165,8 @@ public class MachineCityClusterFeature extends Feature<NoneFeatureConfiguration>
         int minY    = level.getMinBuildHeight() + 1;
         int maxY    = level.getMaxBuildHeight() - 1;
 
-        BlockState metal = Registration.RUINED_METAL_BLOCK.get().defaultBlockState();
+        // Cable traces use machine_cable (Y axis — vertical block used horizontally at surface)
+        BlockState metal = Registration.MACHINE_CABLE.get().defaultBlockState();
 
         int dx = x2 - x1, dz = z2 - z1;
         int steps = Math.max(Math.abs(dx), Math.abs(dz));

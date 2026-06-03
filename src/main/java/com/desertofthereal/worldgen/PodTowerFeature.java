@@ -25,11 +25,11 @@ public class PodTowerFeature extends Feature<NoneFeatureConfiguration> {
 
     private static final int SPACING         = 3;   // cluster every 3 chunks = 48 blocks
     private static final int TOWERS_PER_ZONE = 6;
-    private static final int MIN_RADIUS      = 16;
-    private static final int MAX_RADIUS      = 28;
-    private static final int MIN_HEIGHT      = 200;
-    private static final int MAX_HEIGHT      = 400;
-    private static final int MAX_INF         = (MAX_RADIUS / 16) + 4;
+    private static final int MIN_RADIUS      = 32;
+    private static final int MAX_RADIUS      = 56;
+    private static final int MIN_HEIGHT      = 400;
+    private static final int MAX_HEIGHT      = 800;
+    private static final int MAX_INF         = (MAX_RADIUS / 16) + 5;
     private static final int RING_SPACING    = 2;   // glow+spike ring every 2 Y levels
 
     public PodTowerFeature(Codec<NoneFeatureConfiguration> codec) {

@@ -62,8 +62,8 @@ public class PodClusterFeature extends Feature<NoneFeatureConfiguration> {
                     for (int gz = 0; gz < gridH; gz++) {
                         int towWX = clusterWX + offX + gx * spacing;
                         int towWZ = clusterWZ + offZ + gz * spacing;
-                        int radius = 5 + (int)(hash01(seed, cx + gx, cz + gz, 20) * 5);
-                        int height = 40 + (int)(hash01(seed, cx + gx * 3, cz + gz * 3, 21) * 40);
+                        int radius = 10 + (int)(hash01(seed, cx + gx, cz + gz, 20) * 9);
+                        int height = 80 + (int)(hash01(seed, cx + gx * 3, cz + gz * 3, 21) * 80);
                         buildPodTower(level, chunkX, chunkZ, towWX, towWZ, radius, height);
                     }
                 }
