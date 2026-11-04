@@ -1,7 +1,0 @@
-{
-  "feature": "desert_of_the_real:tunnel_entrance",
-  "placement": [
-    { "type": "minecraft:count", "count": 1 },
-    { "type": "minecraft:biome" }
-  ]
-}
