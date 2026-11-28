@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desert of the Real: a Matrix mod for Minecraft</title>
+<meta name="description" content="A new dimension called The Real: a scorched wasteland under a permanent thunderstorm, with human pod fields, machine cities and a planet-wide tunnel network underneath.">
+<link rel="canonical" href="https://matrixworkshop.dev/mods/desert-of-the-real/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #121513; --panel: #1b1f1c; --line: #2f3631; --text: #e6ebe7; --dust: #a6afa9;
+  --phosphor: #39ff7a; --teal: #0fa3a3; --warn: #e6c34a; --bad: #ff6a5a;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--body); }
+a { color: var(--phosphor); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--phosphor); outline-offset: 3px; border-radius: 3px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.brand { font: 700 1.05rem var(--display); letter-spacing: 0.04em; color: var(--phosphor); text-decoration: none; }
+.top nav a { color: var(--dust); text-decoration: none; margin-left: 16px; font-size: 0.95rem; }
+.top nav a:hover { color: #fff; }
+.hero { padding: 44px 0 28px; }
+.phase { color: var(--teal); font: 600 0.95rem var(--display); margin: 0 0 6px; }
+h1 { font: 700 clamp(2rem, 6vw, 3.2rem)/1.05 var(--display); margin: 0 0 14px; color: #fff; }
+h2 { font: 600 1.45rem var(--display); color: #fff; margin: 0 0 14px; }
+.lede { font-size: 1.12rem; color: #cfd7d1; max-width: 60ch; margin: 0 0 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+.meta li { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; font-size: 0.88rem; color: var(--dust); }
+.meta li strong { color: #fff; font-weight: 600; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-block; padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line); color: #fff; text-decoration: none; font: 600 0.95rem var(--display); background: var(--panel); }
+.btn:hover { border-color: var(--phosphor); }
+.btn.primary { background: var(--phosphor); border-color: var(--phosphor); color: #06200f; }
+.figure { margin: 8px 0 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; }
+.figure img { display: block; width: 100%; height: auto; }
+.figure.tile { height: 160px; background-size: 64px 64px; image-rendering: pixelated; }
+.figure.logo { background: var(--panel); padding: 28px; }
+.figure.logo img { max-width: 520px; margin: 0 auto; }
+section { padding: 30px 0; border-top: 1px solid var(--line); }
+p { margin: 0 0 12px; }
+ul.features, ul.issues, ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+ul.features li, ul.issues li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+ul.features strong, ul.issues strong { color: #fff; }
+.chip { display: inline-block; font-size: 0.78rem; font-weight: 600; border-radius: 4px; padding: 1px 7px; margin-left: 8px; vertical-align: 2px; background: #233026; color: var(--phosphor); }
+.chip.progress, .chip.fix-ready { background: #33301c; color: var(--warn); }
+.chip.planned, .chip.open { background: #2a2a2a; color: var(--dust); }
+.chip.crash { background: #3a2220; color: var(--bad); }
+.note { color: var(--dust); margin: 4px 0 0; font-size: 0.95rem; }
+ul.plain li { color: var(--dust); }
+ul.plain li strong { color: #fff; }
+ul.changes { margin: 0; padding-left: 20px; color: #cfd7d1; }
+ul.changes li { margin-bottom: 6px; }
+footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--dust); font-size: 0.92rem; }
+@media (max-width: 560px) { .top nav { display: none; } .hero { padding-top: 30px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://matrixworkshop.dev">MATRIX//WORKSHOP</a>
+  <nav><a href="https://matrixworkshop.dev/mods/">All mods</a><a href="https://matrixworkshop.dev/wiki/">Wiki</a><a href="https://github.com/RickQuintero/MatrixDesertOfTheReal">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <p class="phase">Phase 1: The World</p>
+    <h1>Desert of the Real</h1>
+    <p class="lede">A new dimension called The Real: a scorched wasteland under a permanent thunderstorm, with human pod fields, machine cities and a planet-wide tunnel network underneath.</p>
+    <ul class="meta">
+      <li>Version <strong>0.5.0</strong></li>
+      <li><strong>In development</strong></li>
+      <li>Minecraft <strong>1.21.1</strong></li>
+      <li><strong>NeoForge</strong></li>
+      <li>License <strong>MIT</strong></li>
+    </ul>
+    <div class="buttons"><a class="btn primary" href="https://matrixworkshop.dev/mods/desert-of-the-real/">Full page on Matrix Workshop</a><a class="btn" href="https://github.com/RickQuintero/MatrixDesertOfTheReal">Source on GitHub</a><a class="btn" href="https://www.youtube.com/@ricksongamesdevs">Devlogs on YouTube</a><a class="btn" href="https://ko-fi.com/s/a122f8f609">Support on Ko-fi</a></div>
+  </div>
+  <div class="figure tile" style="background-image:url(scorched_earth_block.png)" role="img" aria-label="Desert of the Real texture"></div>
+  <section><h2>About</h2><p>The Real is 1,344 blocks tall, from Y -320 up to Y 1024, and the sky never clears: a thunderstorm runs forever. Oceans are filled in with scorched earth, so the whole planet is walkable ground.</p><p>Four surface biomes share the map in large, irregular regions: Wastelands (about 45%), Ash Wastes (25%), Pod Farms (15%) and Machine City (15%). Under them run machine tunnels big enough for a hovercraft, with access shafts down from the surface.</p><p class="note">Create the world where all the other Matrix mods take place.</p></section><section><h2>Features</h2><ul class="features"><li><strong>Human Pod Fields</strong><span class="chip done">Done</span><p class="note">The Pod Farms biome, with rows of pod cages and clusters of pod towers ringed in red machine light.</p></li><li><strong>Machine Cities</strong><span class="chip done">Done</span><p class="note">The Machine City biome: dome processors, tower clusters and megastructures plated in circuit boards.</p></li><li><strong>Underground Tunnel Networks</strong><span class="chip done">Done</span><p class="note">Machine tunnels in three sizes, up to 60 blocks wide, with hovercraft access shafts down from the surface.</p></li><li><strong>Wasteland Surface</strong><span class="chip done">Done</span><p class="note">Wastelands and Ash Wastes, with craters, roofless ruined buildings and filled-in oceans.</p></li><li><strong>Machine Infrastructure</strong><span class="chip done">Done</span><p class="note">A planet-wide grid of machine cable bundles and transmission pylons 30 to 70 blocks tall.</p></li><li><strong>Underground Biomes</strong><span class="chip partial">partial</span><p class="note">Six underground zones are built (old-Earth remnant pockets, machine roots, the pod underbelly, the void deep), but they don&#x27;t generate in the world yet.</p></li><li><strong>Machine Resources</strong><span class="chip partial">partial</span><p class="note">Three ores exist as blocks, but they don&#x27;t generate in the world yet and mining them drops nothing.</p></li></ul></section><section><h2>Requires</h2><ul class="plain"><li><strong>NeoForge</strong> 21.1 or newer</li><li><strong>Minecraft</strong> 1.21.1</li></ul></section><section><h2>Known issues</h2><ul class="issues"><li><strong>Mined blocks drop nothing</strong><span class="chip limitation">Limitation</span><span class="chip planned">Planned</span><p class="note">The blocks have no loot tables yet, so breaking any Desert of the Real block gives no item.</p></li><li><strong>No portal yet</strong><span class="chip limitation">Limitation</span><span class="chip planned">Planned</span><p class="note">Enter The Real with a command. See the Commands page in the wiki.</p></li><li><strong>Ores and underground zones don&#x27;t generate yet</strong><span class="chip limitation">Limitation</span><span class="chip planned">Planned</span><p class="note">Electromagnetic ore, conductive crystal and scorched iron ore exist as blocks, and the underground zones are built, but no biome places them yet.</p></li></ul></section><section><h2>Latest changes: 0.5.0</h2><ul class="changes"><li>New tunnel feature.</li></ul><p class="note">Full changelog on <a href="https://matrixworkshop.dev/mods/desert-of-the-real/">Matrix Workshop</a>.</p></section>
+</main>
+<footer><div class="wrap">
+  Desert of the Real is open source under the MIT License. Made by Rick.
+  Part of <a href="https://matrixworkshop.dev">Matrix Workshop</a>.
+</div></footer>
+</body>
+</html>
